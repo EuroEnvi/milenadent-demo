@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Милена-Дент | Стоматология Домодедово</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#1B3C59',      /* Deep Royal Blue - Доверие */
+                        sand: '#F5F5F0',      /* Porcelain - Чистота */
+                        gold: '#C5A059',      /* Акцент */
+                        graphite: '#334155',  /* Текст */
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Manrope"', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'swipe-hint': 'swipeHint 2.5s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        swipeHint: {
+                            '0%': { opacity: '0', transform: 'translateY(5px)' },
+                            '50%': { opacity: '1', transform: 'translateY(-5px)' },
+                            '100%': { opacity: '0', transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Core Reset & Base */
+        body, html { margin: 0; padding: 0; overflow: hidden; height: 100%; background: #F5F5F0; color: #1B3C59; }
+        
+        /* Smooth Horizontal Scroll Engine */
+        .slider-wrapper { 
+            display: flex; 
+            width: 600vw; 
+            height: 100dvh; 
+            transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .slide {
+            width: 100vw; height: 100dvh; flex-shrink: 0; position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .slide-content-scroll {
+            width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .slide-content-scroll::-webkit-scrollbar { display: none; }
+
+        /* Utility to hide scrollbar */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Light Mode Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 40px -10px rgba(27, 60, 89, 0.15);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(27, 60, 89, 0.05);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px -5px rgba(27, 60, 89, 0.1);
+        }
+
+        /* Intro Animation */
+        #intro-overlay { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+        .shutter {
+            position: absolute; width: 100%; height: 50%; left: 0;
+            background: #F5F5F0; z-index: 101;
+            transition: transform 1.5s cubic-bezier(0.8, 0, 0.2, 1);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .shutter-top { top: 0; border-bottom: 1px solid rgba(27, 60, 89, 0.1); transform-origin: top; }
+        .shutter-bottom { bottom: 0; border-top: 1px solid rgba(27, 60, 89, 0.1); transform-origin: bottom; }
+        
+        .intro-active .shutter-top { transform: translateY(-100%); }
+        .intro-active .shutter-bottom { transform: translateY(100%); }
+        
+        .intro-content {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 102; text-align: center; transition: opacity 0.5s ease;
+        }
+        .intro-active .intro-content { opacity: 0; }
+
+        #main-app {
+            transition: transform 1.5s cubic-bezier(0.8, 0, 0.2, 1), opacity 1s ease;
+            transform: scale(1.1); opacity: 0;
+        }
+        #main-app.app-revealed { transform: scale(1); opacity: 1; }
+
+        /* Nav Styles */
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; cursor: pointer;
+            opacity: 0.4; transition: all 0.4s ease; position: relative;
+        }
+        .nav-item:hover, .nav-item.active { opacity: 1; }
+        .nav-line {
+            width: 1px; height: 20px; background: #1B3C59; margin-bottom: 8px;
+            transition: height 0.4s ease, width 0.4s ease;
+        }
+        .nav-item.active .nav-line { height: 40px; width: 2px; background: #1B3C59; }
+        .nav-text {
+            font-size: 10px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+            transform: translateY(10px); opacity: 0; transition: all 0.4s ease;
+        }
+        .nav-item.active .nav-text { transform: translateY(0); opacity: 1; }
+        @media (min-width: 768px) {
+            .nav-item:hover .nav-text { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Animations */
+        .reveal-text { opacity: 0; transform: translateY(20px); transition: all 1s ease-out; }
+        .slide.active .reveal-text { opacity: 1; transform: translateY(0); }
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+        
+        .video-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; opacity: 0; z-index: -1; filter: grayscale(50%) brightness(1.1);
+            transition: opacity 1.5s ease-in-out;
+        }
+        .video-bg.active { opacity: 0.8; }
+
+    </style>
+</head>
+<body class="font-sans antialiased bg-sand text-navy overflow-hidden">
+
+    <!-- AUDIO -->
+    <audio id="bg-music" loop>
+        <source src="assets/audio/ambient.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- INTRO OVERLAY -->
+    <div id="intro-overlay">
+        <div class="shutter shutter-top flex items-end justify-center pb-0 pointer-events-auto"></div>
+        <div class="shutter shutter-bottom flex items-start justify-center pt-0 pointer-events-auto"></div>
+        
+        <div class="intro-content w-full pointer-events-auto">
+            <h1 class="text-5xl md:text-7xl font-serif font-light tracking-[0.1em] text-navy mb-4">МИЛЕНА<span class="font-bold">ДЕНТ</span></h1>
+            <p class="text-xs uppercase tracking-[0.4em] text-navy/60 mb-10">Стоматология</p>
+            <button onclick="enterSite()" class="group relative px-10 py-4 border border-navy/20 overflow-hidden hover:border-navy transition-colors duration-500 rounded-full">
+                <span class="relative z-10 text-xs font-bold tracking-[0.2em] text-navy group-hover:text-white transition-colors duration-500 uppercase">Войти</span>
+                <div class="absolute inset-0 bg-navy transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500 ease-out"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="main-app" class="relative w-full h-full">
+
+        <!-- HEADER -->
+        <nav class="fixed top-0 w-full z-50 p-6 md:p-8 flex justify-between items-center bg-gradient-to-b from-sand/90 to-transparent backdrop-blur-sm md:backdrop-blur-none">
+            <div class="cursor-pointer">
+                <div class="text-2xl font-serif font-bold tracking-[0.1em] text-navy">МИЛЕНА<span class="font-light opacity-70">ДЕНТ</span></div>
+            </div>
+            
+            <div class="flex items-center gap-4 md:gap-8">
+                <a href="tel:89167174436" class="flex items-center gap-2 group">
+                    <div class="w-10 h-10 md:w-8 md:h-8 rounded-full bg-navy/5 flex items-center justify-center group-hover:bg-navy group-hover:text-white transition-colors border border-navy/10">
+                        <i data-lucide="phone" class="w-5 h-5 md:w-4 md:h-4"></i>
+                    </div>
+                    <span class="hidden md:block text-sm font-bold tracking-wider text-navy">8 916-717-44-36</span>
+                </a>
+
+                <button onclick="toggleAudio()" id="sound-btn" class="hidden md:flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-navy/60 hover:text-navy transition">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <div class="w-10 h-10 rounded-full border border-navy/10 flex items-center justify-center hover:bg-navy hover:text-white hover:border-navy transition duration-300 cursor-pointer bg-white/50">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </nav>
+
+        <!-- NAVIGATION -->
+        <div class="fixed bottom-0 w-full z-40 pb-6 md:pb-8 px-6">
+            <div class="flex justify-between md:justify-center md:gap-14 max-w-5xl mx-auto border-t border-navy/10 pt-4 md:pt-6 bg-sand/80 md:bg-transparent backdrop-blur-md md:backdrop-blur-none -mx-6 px-6 md:mx-auto md:px-0">
+                <div class="nav-item active" onclick="goToSlide(0)"><span class="text-[9px] font-bold md:hidden mb-1">01</span><div class="nav-line"></div><span class="nav-text">Главная</span></div>
+                <div class="nav-item" onclick="goToSlide(1)"><span class="text-[9px] font-bold md:hidden mb-1">02</span><div class="nav-line"></div><span class="nav-text">О нас</span></div>
+                <div class="nav-item" onclick="goToSlide(2)"><span class="text-[9px] font-bold md:hidden mb-1">03</span><div class="nav-line"></div><span class="nav-text">Услуги</span></div>
+                <div class="nav-item" onclick="goToSlide(3)"><span class="text-[9px] font-bold md:hidden mb-1">04</span><div class="nav-line"></div><span class="nav-text">Врачи</span></div>
+                <div class="nav-item" onclick="goToSlide(4)"><span class="text-[9px] font-bold md:hidden mb-1">05</span><div class="nav-line"></div><span class="nav-text">Отзывы</span></div>
+                <div class="nav-item" onclick="goToSlide(5)"><span class="text-[9px] font-bold md:hidden mb-1">06</span><div class="nav-line"></div><span class="nav-text">Контакты</span></div>
+            </div>
+        </div>
+
+        <!-- BACKGROUND VIDEO LAYER -->
+        <div class="fixed inset-0 bg-sand z-0 pointer-events-none">
+            <!-- SLIDE 1 -->
+            <video class="video-bg active" muted playsinline loop><source src="assets/video/hero.mp4" type="video/mp4"></video>
+            <!-- SLIDE 2 -->
+            <video class="video-bg" muted playsinline loop><source src="assets/video/about.mp4" type="video/mp4"></video>
+            <!-- SLIDE 3 -->
+            <video class="video-bg" muted playsinline loop><source src="assets/video/services.mp4" type="video/mp4"></video>
+            <!-- SLIDE 4 -->
+            <video class="video-bg" muted playsinline loop><source src="assets/video/doctors.mp4" type="video/mp4"></video>
+            <!-- SLIDE 5 -->
+            <video class="video-bg" muted playsinline loop><source src="assets/video/reviews.mp4" type="video/mp4"></video>
+            <!-- SLIDE 6 -->
+            
+            <div class="absolute inset-0 bg-sand/80 z-10"></div>
+        </div>
+
+        <!-- CONTENT SLIDER -->
+        <div id="slider" class="slider-wrapper relative z-10">
+            
+            <!-- SLIDE 1: HERO -->
+            <div class="slide active">
+                <div class="slide-content-scroll pt-28 md:pt-0">
+                    <div class="text-center max-w-5xl px-6">
+                        <div class="reveal-text">
+                             <div class="w-16 h-16 mx-auto mb-6 bg-navy/5 rounded-full flex items-center justify-center">
+                                <i data-lucide="gem" class="w-8 h-8 text-navy/70"></i>
+                             </div>
+                        </div>
+                        <h1 class="reveal-text delay-100 text-4xl md:text-7xl font-serif font-medium text-navy mb-8 leading-[1.1]">
+                            Помогая Вам <br><span class="italic font-light text-navy/70">Оставаться</span> Счастливыми
+                        </h1>
+                        <p class="reveal-text delay-200 text-graphite max-w-xl mx-auto mb-12 font-sans font-light text-sm md:text-lg leading-relaxed">
+                            Каждый день мы приносим надежду и улыбку нашим пациентам. Комплексное и доступное медицинское обслуживание.
+                        </p>
+                        <div class="reveal-text delay-300 pb-32 md:pb-0">
+                            <button onclick="goToSlide(1)" class="group px-8 py-4 bg-navy text-white text-xs font-bold tracking-[0.2em] uppercase hover:bg-navy/90 transition-all rounded-sm flex items-center gap-3 mx-auto shadow-xl shadow-navy/20">
+                                Узнать о клинике <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: ABOUT -->
+            <div class="slide">
+                <div class="slide-content-scroll pt-28 md:pt-0">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 max-w-6xl w-full items-center p-6">
+                        <div class="order-2 md:order-1 reveal-text delay-100">
+                            <span class="text-navy/50 font-bold text-xs uppercase tracking-widest mb-4 block">О Клинике</span>
+                            <h2 class="text-3xl md:text-5xl font-serif text-navy mb-6">Опытный Коллектив <br>Специалистов</h2>
+                            <div class="space-y-6 text-graphite font-light leading-relaxed text-sm md:text-base">
+                                <p>Стоматологическая клиника «Милена-Дент» — это полный комплекс услуг для всей семьи, включая лечение, профилактику, протезирование и отбеливание.</p>
+                                <p>Наши квалифицированные специалисты, обладающие большим опытом работы, проводят все виды работ на новейшем медицинском оборудовании.</p>
+                            </div>
+                            <div class="mt-10 pt-6 border-t border-navy/10 pb-32 md:pb-0">
+                                <button onclick="goToSlide(2)" class="text-navy text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:gap-4 transition-all">
+                                    Посмотреть услуги <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="order-1 md:order-2 reveal-text relative">
+                            <div class="absolute -top-6 -right-6 w-24 h-24 bg-navy/5 rounded-full blur-2xl"></div>
+                            <div class="glass-panel p-3 rotate-1 hover:rotate-0 transition duration-700">
+                                <img src="assets/images/about_3.jpg" onerror="this.src='https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=2068&auto=format&fit=crop'" class="w-full h-auto object-cover grayscale opacity-90 hover:grayscale-0 hover:opacity-100 transition duration-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: SERVICES -->
+            <div class="slide">
+                <div class="slide-content-scroll pt-28 md:pt-0">
+                    <div class="w-full max-w-7xl px-4 text-center">
+                        <span class="text-navy/50 font-bold text-xs uppercase tracking-widest mb-4 block reveal-text">Процедуры</span>
+                        <h2 class="text-3xl md:text-5xl font-serif text-navy mb-10 reveal-text">Комплекс Услуг</h2>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 reveal-text delay-100 mb-8">
+                            <div class="glass-card p-4 md:p-6 flex flex-col items-center justify-center min-h-[140px] md:min-h-[160px] cursor-pointer group" onclick="openServiceModal(0)">
+                                <i data-lucide="gem" class="w-6 h-6 md:w-8 md:h-8 text-navy/60 group-hover:text-navy mb-3 transition"></i>
+                                <h3 class="font-serif text-sm md:text-lg text-navy">Имплантация</h3>
+                            </div>
+                            <div class="glass-card p-4 md:p-6 flex flex-col items-center justify-center min-h-[140px] md:min-h-[160px] cursor-pointer group" onclick="openServiceModal(1)">
+                                <i data-lucide="sparkles" class="w-6 h-6 md:w-8 md:h-8 text-navy/60 group-hover:text-navy mb-3 transition"></i>
+                                <h3 class="font-serif text-sm md:text-lg text-navy">Гигиена</h3>
+                            </div>
+                            <div class="glass-card p-4 md:p-6 flex flex-col items-center justify-center min-h-[140px] md:min-h-[160px] cursor-pointer group" onclick="openServiceModal(3)">
+                                <i data-lucide="smile" class="w-6 h-6 md:w-8 md:h-8 text-navy/60 group-hover:text-navy mb-3 transition"></i>
+                                <h3 class="font-serif text-sm md:text-lg text-navy">Виниры</h3>
+                            </div>
+                            <div class="glass-card p-4 md:p-6 flex flex-col items-center justify-center min-h-[140px] md:min-h-[160px] cursor-pointer group" onclick="openServiceModal(7)">
+                                <i data-lucide="microscope" class="w-6 h-6 md:w-8 md:h-8 text-navy/60 group-hover:text-navy mb-3 transition"></i>
+                                <h3 class="font-serif text-sm md:text-lg text-navy">Лечение</h3>
+                            </div>
+                             <div class="glass-card p-4 md:p-6 flex flex-col items-center justify-center min-h-[140px] md:min-h-[160px] cursor-pointer group" onclick="openServiceModal(2)">
+                                <i data-lucide="scissors" class="w-6 h-6 md:w-8 md:h-8 text-navy/60 group-hover:text-navy mb-3 transition"></i>
+                                <h3 class="font-serif text-sm md:text-lg text-navy">Хирургия</h3>
+                            </div>
+                             <div class="glass-card p-4 md:p-6 flex flex-col items-center justify-center min-h-[140px] md:min-h-[160px] cursor-pointer group" onclick="openServiceModal(5)">
+                                <i data-lucide="sun" class="w-6 h-6 md:w-8 md:h-8 text-navy/60 group-hover:text-navy mb-3 transition"></i>
+                                <h3 class="font-serif text-sm md:text-lg text-navy">Отбеливание</h3>
+                            </div>
+                             <div class="glass-card p-4 md:p-6 flex flex-col items-center justify-center min-h-[140px] md:min-h-[160px] cursor-pointer group" onclick="openServiceModal(6)">
+                                <i data-lucide="align-center" class="w-6 h-6 md:w-8 md:h-8 text-navy/60 group-hover:text-navy mb-3 transition"></i>
+                                <h3 class="font-serif text-sm md:text-lg text-navy">Ортодонтия</h3>
+                            </div>
+                             <div class="glass-card p-4 md:p-6 flex flex-col items-center justify-center min-h-[140px] md:min-h-[160px] cursor-pointer group" onclick="openServiceModal(4)">
+                                <i data-lucide="heart-pulse" class="w-6 h-6 md:w-8 md:h-8 text-navy/60 group-hover:text-navy mb-3 transition"></i>
+                                <h3 class="font-serif text-sm md:text-lg text-navy">Пародонтолог</h3>
+                            </div>
+                        </div>
+
+                        <div class="reveal-text delay-200 pb-32 md:pb-0">
+                             <button onclick="goToSlide(3)" class="text-navy text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:gap-4 transition-all mx-auto">
+                                Познакомиться с врачами <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: TEAM -->
+            <div class="slide">
+                <div class="slide-content-scroll pt-28 md:pt-0">
+                     <div class="w-full max-w-7xl px-4 h-full flex flex-col md:justify-center">
+                        <div class="mb-4 md:mb-10 text-center md:text-left reveal-text shrink-0">
+                            <span class="text-navy/50 font-bold text-xs uppercase tracking-widest mb-1 block">Команда</span>
+                            <h2 class="text-3xl md:text-5xl font-serif text-navy">Наши Врачи</h2>
+                        </div>
+                        
+                        <!-- Cards Container -->
+                        <div class="relative w-full flex-grow md:flex-grow-0">
+                            <div class="flex flex-col md:grid md:grid-cols-4 gap-0 md:gap-6 h-[55vh] md:h-auto overflow-y-auto md:overflow-visible snap-y md:snap-none hide-scrollbar rounded-xl md:rounded-none">
+                                <!-- Card 1 -->
+                                <div class="w-full h-full md:h-auto bg-white p-0 md:p-3 border-b md:border border-navy/5 shadow-none md:shadow-lg snap-center shrink-0 flex flex-col group md:hover:-translate-y-2 relative">
+                                    <div class="h-[70%] md:h-[300px] overflow-hidden relative">
+                                        <img src="assets/images/doc-11.jpg" onerror="this.src='https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'" class="w-full h-full object-cover md:filter md:grayscale md:contrast-125 md:group-hover:grayscale-0 transition duration-700">
+                                    </div>
+                                    <div class="p-6 md:p-4 bg-white flex-grow flex flex-col justify-center">
+                                        <h3 class="text-2xl md:text-xl font-serif text-navy">Пушкина Людмила</h3>
+                                        <p class="text-xs font-bold uppercase tracking-widest text-navy/40 mt-1">Врач стоматолог</p>
+                                        <p class="text-sm md:text-xs text-graphite mt-4 md:mt-2 leading-relaxed">Стаж 32 года. Врач общей практики.</p>
+                                        <div class="md:hidden flex items-center gap-2 mt-4 text-navy/30 animate-swipe-hint"><i data-lucide="arrow-up" class="w-4 h-4"></i><span class="text-[10px] uppercase tracking-widest">Листайте вниз</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 2 -->
+                                <div class="w-full h-full md:h-auto bg-white p-0 md:p-3 border-b md:border border-navy/5 shadow-none md:shadow-lg snap-center shrink-0 flex flex-col group md:hover:-translate-y-2">
+                                    <div class="h-[70%] md:h-[300px] overflow-hidden relative">
+                                        <img src="assets/images/doc-21.jpg" onerror="this.src='https://images.unsplash.com/photo-1594824476967-48c8b964273f?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'" class="w-full h-full object-cover md:filter md:grayscale md:contrast-125 md:group-hover:grayscale-0 transition duration-700">
+                                    </div>
+                                    <div class="p-6 md:p-4 bg-white flex-grow flex flex-col justify-center">
+                                        <h3 class="text-2xl md:text-xl font-serif text-navy">Фокина Елена</h3>
+                                        <p class="text-xs font-bold uppercase tracking-widest text-navy/40 mt-1">Врач стоматолог</p>
+                                        <p class="text-sm md:text-xs text-graphite mt-4 md:mt-2 leading-relaxed">Стаж 30 лет. Врач общей практики.</p>
+                                        <div class="md:hidden flex items-center gap-2 mt-4 text-navy/30 animate-swipe-hint"><i data-lucide="arrow-up" class="w-4 h-4"></i><span class="text-[10px] uppercase tracking-widest">Листайте вниз</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 3 -->
+                                <div class="w-full h-full md:h-auto bg-white p-0 md:p-3 border-b md:border border-navy/5 shadow-none md:shadow-lg snap-center shrink-0 flex flex-col group md:hover:-translate-y-2">
+                                    <div class="h-[70%] md:h-[300px] overflow-hidden relative">
+                                        <img src="assets/images/Person3.png" onerror="this.src='https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'" class="w-full h-full object-cover md:filter md:grayscale md:contrast-125 md:group-hover:grayscale-0 transition duration-700">
+                                    </div>
+                                    <div class="p-6 md:p-4 bg-white flex-grow flex flex-col justify-center">
+                                        <h3 class="text-2xl md:text-xl font-serif text-navy">Акинина Мария</h3>
+                                        <p class="text-xs font-bold uppercase tracking-widest text-navy/40 mt-1">Стоматолог-ортопед</p>
+                                        <p class="text-sm md:text-xs text-graphite mt-4 md:mt-2 leading-relaxed">Стаж 15 лет. Протезирование.</p>
+                                        <div class="md:hidden flex items-center gap-2 mt-4 text-navy/30 animate-swipe-hint"><i data-lucide="arrow-up" class="w-4 h-4"></i><span class="text-[10px] uppercase tracking-widest">Листайте вниз</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 4 -->
+                                <div class="w-full h-full md:h-auto bg-white p-0 md:p-3 border-b md:border border-navy/5 shadow-none md:shadow-lg snap-center shrink-0 flex flex-col group md:hover:-translate-y-2">
+                                    <div class="h-[70%] md:h-[300px] overflow-hidden relative">
+                                        <img src="assets/images/Person4.jpeg" onerror="this.src='https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'" class="w-full h-full object-cover md:filter md:grayscale md:contrast-125 md:group-hover:grayscale-0 transition duration-700">
+                                    </div>
+                                    <div class="p-6 md:p-4 bg-white flex-grow flex flex-col justify-center">
+                                        <h3 class="text-2xl md:text-xl font-serif text-navy">Богданова Анастасия</h3>
+                                        <p class="text-xs font-bold uppercase tracking-widest text-navy/40 mt-1">Зубной врач</p>
+                                        <p class="text-sm md:text-xs text-graphite mt-4 md:mt-2 leading-relaxed">Стаж 8 лет. Лечение и профилактика.</p>
+                                        <div class="md:hidden flex items-center gap-2 mt-4 text-navy/30 animate-swipe-hint"><i data-lucide="arrow-up" class="w-4 h-4"></i><span class="text-[10px] uppercase tracking-widest">Листайте вниз</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="mt-6 flex justify-center md:justify-start pb-32 md:pb-0 shrink-0">
+                             <button onclick="goToSlide(4)" class="text-navy text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:gap-4 transition-all">
+                                Почитать отзывы <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                         </div>
+                     </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: TESTIMONIALS -->
+            <div class="slide">
+                <div class="slide-content-scroll pt-28 md:pt-0">
+                    <div class="w-full max-w-7xl px-4 h-full flex flex-col md:justify-center">
+                        <div class="mb-4 md:mb-10 text-center md:text-left reveal-text shrink-0">
+                            <span class="text-navy/50 font-bold text-xs uppercase tracking-widest mb-1 block">Репутация</span>
+                            <h2 class="text-3xl md:text-5xl font-serif text-navy">Слова Пациентов</h2>
+                        </div>
+
+                        <div class="relative w-full flex-grow md:flex-grow-0">
+                            <div class="flex flex-col md:grid md:grid-cols-3 gap-0 md:gap-6 h-[50vh] md:h-auto overflow-y-auto md:overflow-visible snap-y md:snap-none hide-scrollbar rounded-xl md:rounded-none">
+                                <!-- Review 1 -->
+                                <div class="w-full h-full md:h-auto bg-white/90 md:glass-panel p-8 md:snap-center shrink-0 flex flex-col justify-center md:justify-between snap-center border-b md:border-none border-navy/5 relative">
+                                    <div>
+                                        <div class="flex text-gold mb-6 md:mb-4 justify-center md:justify-start"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                                        <p class="text-xl md:text-lg font-serif italic text-navy mb-8 md:mb-6 text-center md:text-left">"Замечательная клиника. Отличное соотношение уровня услуг и цен. Рекомендую всем знакомым!"</p>
+                                    </div>
+                                    <div class="flex items-center gap-4 border-t border-navy/10 pt-6 md:pt-4 justify-center md:justify-start">
+                                        <div class="w-12 h-12 md:w-10 md:h-10 rounded-full bg-navy/10 flex items-center justify-center text-navy font-bold text-lg md:text-base">А</div>
+                                        <div class="text-left"><p class="text-base md:text-sm font-bold text-navy">Антон И.</p><p class="text-xs text-navy/50 uppercase tracking-wider">Массажист</p></div>
+                                    </div>
+                                    <div class="md:hidden absolute bottom-4 left-0 w-full flex justify-center text-navy/30 animate-swipe-hint"><i data-lucide="arrow-up" class="w-4 h-4"></i></div>
+                                </div>
+
+                                <!-- Review 2 -->
+                                <div class="w-full h-full md:h-auto bg-white/90 md:glass-panel p-8 md:snap-center shrink-0 flex flex-col justify-center md:justify-between snap-center border-b md:border-none border-navy/5 relative">
+                                    <div>
+                                        <div class="flex text-gold mb-6 md:mb-4 justify-center md:justify-start"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                                        <p class="text-xl md:text-lg font-serif italic text-navy mb-8 md:mb-6 text-center md:text-left">"Пломбировал здесь сложный зуб. Очень доволен качеством и стоимостью услуг! Профессионалы своего дела."</p>
+                                    </div>
+                                    <div class="flex items-center gap-4 border-t border-navy/10 pt-6 md:pt-4 justify-center md:justify-start">
+                                        <div class="w-12 h-12 md:w-10 md:h-10 rounded-full bg-navy/10 flex items-center justify-center text-navy font-bold text-lg md:text-base">С</div>
+                                        <div class="text-left"><p class="text-base md:text-sm font-bold text-navy">Станислав П.</p><p class="text-xs text-navy/50 uppercase tracking-wider">Менеджер</p></div>
+                                    </div>
+                                    <div class="md:hidden absolute bottom-4 left-0 w-full flex justify-center text-navy/30 animate-swipe-hint"><i data-lucide="arrow-up" class="w-4 h-4"></i></div>
+                                </div>
+
+                                <!-- Review 3 -->
+                                <div class="w-full h-full md:h-auto bg-white/90 md:glass-panel p-8 md:snap-center shrink-0 flex flex-col justify-center md:justify-between snap-center border-b md:border-none border-navy/5 relative">
+                                    <div>
+                                        <div class="flex text-gold mb-6 md:mb-4 justify-center md:justify-start"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                                        <p class="text-xl md:text-lg font-serif italic text-navy mb-8 md:mb-6 text-center md:text-left">"Хочу оставить отзыв о докторе Фокиной Елене Викторовне. Елена Викторовна стала доктором всей моей семьи. Мы полностью ей доверяем."</p>
+                                    </div>
+                                    <div class="flex items-center gap-4 border-t border-navy/10 pt-6 md:pt-4 justify-center md:justify-start">
+                                        <div class="w-12 h-12 md:w-10 md:h-10 rounded-full bg-navy/10 flex items-center justify-center text-navy font-bold text-lg md:text-base">О</div>
+                                        <div class="text-left"><p class="text-base md:text-sm font-bold text-navy">Ольга К.</p><p class="text-xs text-navy/50 uppercase tracking-wider">Программист</p></div>
+                                    </div>
+                                    <div class="md:hidden absolute bottom-4 left-0 w-full flex justify-center text-navy/30 animate-swipe-hint"><i data-lucide="arrow-up" class="w-4 h-4"></i></div>
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="mt-6 flex justify-center md:justify-start pb-32 md:pb-0 shrink-0">
+                             <button onclick="goToSlide(5)" class="group px-8 py-4 bg-navy text-white text-xs font-bold tracking-[0.2em] uppercase hover:bg-navy/90 transition-all rounded-sm flex items-center gap-3 shadow-xl shadow-navy/20">
+                                Записаться на прием <i data-lucide="calendar" class="w-4 h-4"></i>
+                            </button>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 6: CONTACT (UPDATED) -->
+            <div class="slide">
+                <div class="slide-content-scroll pt-20 md:pt-0">
+                    <div class="glass-panel max-w-5xl w-full p-6 md:p-16 flex flex-col md:flex-row gap-6 md:gap-12 items-center shadow-2xl mx-4 mb-20 md:mb-0">
+                        <div class="w-full md:w-1/2 text-center md:text-left">
+                            <h2 class="text-2xl md:text-4xl font-serif text-navy mb-1 md:mb-2 hidden md:block">Ваш Визит</h2>
+                            <h3 class="text-xs md:text-sm font-bold uppercase tracking-widest text-navy/50 mb-4 md:mb-6">ООО "Милена-Дент"</h3>
+                            <p class="text-graphite font-light mb-6 hidden md:block">Запишитесь на первичную консультацию. Мы перезвоним вам для уточнения деталей.</p>
+                            
+                            <div class="space-y-3 md:space-y-6 text-xs md:text-sm text-navy">
+                                <div class="flex items-start gap-3 justify-center md:justify-start">
+                                    <i data-lucide="map-pin" class="w-4 h-4 md:w-5 md:h-5 opacity-60"></i>
+                                    <div>
+                                        <strong class="uppercase tracking-widest text-[10px] md:text-xs opacity-50 block mb-1">Адрес</strong>
+                                        <p>мкр. Авиационный, ул. Жуковского, 14/18</p>
+                                        <a href="https://yandex.ru/maps/?text=г.+Домодедово,+мкр.+Авиационный,+ул.+Жуковского,+14/18" target="_blank" class="inline-flex items-center gap-1 text-navy/70 hover:text-navy border-b border-navy/20 hover:border-navy transition-all mt-2 text-[10px] md:text-xs font-bold uppercase tracking-wider">
+                                            Посмотреть на карте <i data-lucide="external-link" class="w-3 h-3"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3 justify-center md:justify-start">
+                                    <i data-lucide="phone" class="w-4 h-4 md:w-5 md:h-5 opacity-60"></i>
+                                    <div>
+                                         <strong class="uppercase tracking-widest text-[10px] md:text-xs opacity-50 block mb-1">Телефон</strong>
+                                         <a href="tel:89167174436" class="hover:text-gold transition">8 916-717-44-36</a>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3 justify-center md:justify-start">
+                                    <i data-lucide="mail" class="w-4 h-4 md:w-5 md:h-5 opacity-60"></i>
+                                    <div>
+                                         <strong class="uppercase tracking-widest text-[10px] md:text-xs opacity-50 block mb-1">Email</strong>
+                                         <a href="mailto:info@milenadent.ru" class="hover:text-gold transition">info@milenadent.ru</a>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3 justify-center md:justify-start">
+                                    <i data-lucide="clock" class="w-4 h-4 md:w-5 md:h-5 opacity-60"></i>
+                                    <div>
+                                         <strong class="uppercase tracking-widest text-[10px] md:text-xs opacity-50 block mb-1">Часы работы</strong>
+                                         Пн-Сб 9:00 - 21:00, Сб до 16:00
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 md:mt-8 pt-4 md:pt-6 border-t border-navy/10 flex justify-center md:justify-start">
+                                <a href="https://statprivat.ru/licenses?r=4&q=ЛО-50-01-012513" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-navy/5 hover:bg-navy/10 rounded-lg text-[10px] md:text-xs font-bold text-navy transition-colors group">
+                                    <i data-lucide="file-check" class="w-3 h-3 md:w-4 md:h-4 text-navy/60 group-hover:text-navy"></i>
+                                    <span>Лицензия ЛО-50-01-012513</span>
+                                </a>
+                            </div>
+
+                        </div>
+                        
+                        <div class="w-full md:w-1/2">
+                            <form onsubmit="event.preventDefault(); openSuccessModal();" class="space-y-3 md:space-y-6">
+                                <input type="text" placeholder="Ваше имя" class="w-full bg-white/50 border-b border-navy/20 py-3 md:py-4 px-2 text-navy placeholder-navy/40 focus:outline-none focus:border-navy focus:bg-white transition-all text-sm md:text-base">
+                                <input type="tel" placeholder="Номер телефона" class="w-full bg-white/50 border-b border-navy/20 py-3 md:py-4 px-2 text-navy placeholder-navy/40 focus:outline-none focus:border-navy focus:bg-white transition-all text-sm md:text-base">
+                                <button class="w-full bg-navy text-white py-3 md:py-4 uppercase text-xs font-bold tracking-[0.2em] hover:bg-navy/90 transition shadow-lg">Отправить заявку</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL SERVICE -->
+    <div id="service-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-navy/20 backdrop-blur-sm transition-opacity opacity-0" id="service-overlay" onclick="closeServiceModal()"></div>
+        <div class="bg-white w-full max-w-lg p-10 relative shadow-2xl transform scale-95 opacity-0 transition-all duration-500" id="service-content">
+            <button onclick="closeServiceModal()" class="absolute top-4 right-4 text-navy/30 hover:text-navy transition"><i data-lucide="x" class="w-6 h-6"></i></button>
+            <div class="text-center">
+                <h3 id="m-title" class="text-3xl font-serif text-navy mb-4">Title</h3>
+                <div class="w-12 h-[1px] bg-navy/20 mx-auto mb-6"></div>
+                <p id="m-desc" class="text-graphite font-light leading-relaxed mb-8">Description</p>
+                <div class="bg-sand py-4 px-8 inline-block rounded-full">
+                    <span id="m-price" class="text-xl font-serif text-navy font-bold">Price</span>
+                </div>
+                <button onclick="closeServiceModal(); goToSlide(5)" class="block w-full mt-8 py-4 border border-navy/10 text-xs font-bold uppercase tracking-widest hover:bg-navy hover:text-white transition">Записаться</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SUCCESS -->
+    <div id="success-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-white/90 backdrop-blur-md">
+        <div class="text-center animate-fade-in-up px-4">
+            <h3 class="text-4xl font-serif text-navy mb-2">Спасибо</h3>
+            <p class="text-graphite font-light">Мы свяжемся с вами в ближайшее время.</p>
+            <button onclick="document.getElementById('success-modal').classList.add('hidden')" class="mt-8 text-xs font-bold uppercase text-navy border-b border-navy pb-1">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        const services = [
+             { title: "Имплантация", price: "от 25 000 ₽", desc: "Восстановление зубного ряда титановыми имплантами премиум-класса (Osstem, Nobel) с пожизненной гарантией." },
+             { title: "Гигиена", price: "от 4 500 ₽", desc: "Комплексная чистка Air Flow и ультразвук. Удаление налета, полировка и фторирование эмали." },
+             { title: "Хирургия", price: "от 3 400 ₽", desc: "Бережное удаление зубов любой сложности, пластика десны, синус-лифтинг. Гемостаз." },
+             { title: "Виниры", price: "от 6 600 ₽", desc: "Эстетическая реставрация керамическими винирами и композитными материалами. Дизайн улыбки." },
+             { title: "Пародонтология", price: "от 1 500 ₽", desc: "Лечение заболеваний десен, Vector-терапия, плазмолифтинг. Устранение очагов поражения." },
+             { title: "Отбеливание", price: "от 12 000 ₽", desc: "Безопасное кабинетное отбеливание Zoom 4 и Opalescence. До 8 тонов светлее." },
+             { title: "Ортодонтия", price: "Индивидуально", desc: "Исправление прикуса брекет-системами (Damon) и элайнерами. Для детей и взрослых." },
+             { title: "Лечение", price: "от 2 700 ₽", desc: "Лечение кариеса и каналов под микроскопом. Максимальное сохранение здоровых тканей." }
+        ];
+
+        let currentSlide = 0;
+        const totalSlides = 6;
+        const slider = document.getElementById('slider');
+        const videos = document.querySelectorAll('.video-bg');
+        const navItems = document.querySelectorAll('.nav-item');
+        const slides = document.querySelectorAll('.slide');
+
+        lucide.createIcons();
+
+        function enterSite() {
+            const overlay = document.getElementById('intro-overlay');
+            const app = document.getElementById('main-app');
+            overlay.classList.add('intro-active');
+            app.classList.add('app-revealed');
+            document.getElementById('bg-music').play().catch(e => {});
+            setTimeout(() => { if(videos[0]) { videos[0].classList.add('active'); videos[0].play(); } }, 500);
+            setTimeout(() => { overlay.style.display = 'none'; }, 1600);
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            slider.style.transform = `translateX(-${currentSlide * 100}vw)`;
+            slides.forEach((s, i) => s.classList.toggle('active', i === index));
+            navItems.forEach((n, i) => n.classList.toggle('active', i === index));
+            videos.forEach((vid, i) => {
+                if (i === index) { vid.classList.add('active'); if(vid.paused) vid.play().catch(()=>{}); } 
+                else { vid.classList.remove('active'); setTimeout(() => vid.pause(), 1500); }
+            });
+        }
+
+        let tsX = 0, tsY = 0;
+        document.addEventListener('touchstart', e => { tsX = e.touches[0].clientX; tsY = e.touches[0].clientY; }, {passive: false});
+        document.addEventListener('touchend', e => {
+            const teX = e.changedTouches[0].clientX, teY = e.changedTouches[0].clientY;
+            if (Math.abs(tsY - teY) > Math.abs(tsX - teX)) return;
+            if (tsX - teX > 50 && currentSlide < (totalSlides - 1)) goToSlide(currentSlide + 1);
+            if (teX - tsX > 50 && currentSlide > 0) goToSlide(currentSlide - 1);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight' && currentSlide < (totalSlides - 1)) goToSlide(currentSlide + 1);
+            if(e.key === 'ArrowLeft' && currentSlide > 0) goToSlide(currentSlide - 1);
+        });
+
+        function openServiceModal(i) {
+            const d = services[i];
+            document.getElementById('m-title').innerText = d.title;
+            document.getElementById('m-desc').innerText = d.desc;
+            document.getElementById('m-price').innerText = d.price;
+            const m = document.getElementById('service-modal');
+            const o = document.getElementById('service-overlay');
+            const c = document.getElementById('service-content');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            setTimeout(() => { o.classList.remove('opacity-0'); c.classList.remove('scale-95', 'opacity-0'); c.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+
+        function closeServiceModal() {
+            const m = document.getElementById('service-modal');
+            const o = document.getElementById('service-overlay');
+            const c = document.getElementById('service-content');
+            o.classList.add('opacity-0'); c.classList.remove('scale-100', 'opacity-100'); c.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { m.classList.add('hidden'); m.classList.remove('flex'); }, 500);
+        }
+
+        function openSuccessModal() {
+             document.getElementById('success-modal').classList.remove('hidden');
+             document.getElementById('success-modal').classList.add('flex');
+        }
+
+        function toggleAudio() {
+            const a = document.getElementById('bg-music');
+            const b = document.getElementById('sound-btn');
+            if(a.paused) { a.play(); b.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4"></i>'; b.classList.remove('opacity-50'); } 
+            else { a.pause(); b.innerHTML = '<i data-lucide="volume-x" class="w-4 h-4"></i>'; b.classList.add('opacity-50'); }
+            lucide.createIcons();
+        }
+
+        window.onload = () => { slides[0].classList.add('active'); };
+    </script>
+</body>
+</html>
